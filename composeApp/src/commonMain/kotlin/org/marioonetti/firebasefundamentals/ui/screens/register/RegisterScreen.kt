@@ -104,18 +104,21 @@ fun RegisterBodyComposable(
             NormalTextFieldComposable(
                 value = state.email,
                 hint = stringResource(Res.string.register_email_hint),
+                semanticText = "Textfield para introducir el correo",
                 onValueChange = { onEvent(RegisterEvent.OnEmailChanged(it)) }
             )
 
             NormalTextFieldComposable(
                 value = state.userName,
                 hint = stringResource(Res.string.register_username_hint),
+                semanticText = "Textfield para introducir el nombre de usuario",
                 onValueChange = { onEvent(RegisterEvent.OnUsernameChanged(it)) }
             )
 
             PasswordTextFieldComposable(
                 value = state.password,
                 hint = stringResource(Res.string.register_password_hint),
+                semanticText = "Textfield para introducir la contraseña",
                 passwordVisible = passwordVisible,
                 onValueChange = { onEvent(RegisterEvent.OnPasswordChanged(it)) },
                 onPasswordVisibilityChange = { passwordVisible = !passwordVisible }
@@ -125,6 +128,7 @@ fun RegisterBodyComposable(
                 value = state.confirmPassword,
                 hint = stringResource(Res.string.register_confirm_password_hint),
                 passwordVisible = confirmVisible,
+                semanticText = "Textfield para confirmar la contraseña",
                 onValueChange = { onEvent(RegisterEvent.OnConfirmPasswordChanged(it)) },
                 onPasswordVisibilityChange = { confirmVisible = !confirmVisible }
             )

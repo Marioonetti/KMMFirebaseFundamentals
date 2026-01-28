@@ -109,7 +109,7 @@ private fun LoginBodyComposable(
 
             Image(
                 painter = painterResource(resource = Res.drawable.digimon_login),
-                contentDescription = "Digimon Logo",
+                contentDescription = "Digimon Login Logo",
                 contentScale = ContentScale.FillWidth,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -118,15 +118,21 @@ private fun LoginBodyComposable(
             NormalTextFieldComposable(
                 value = state.email,
                 hint = stringResource(Res.string.login_email_hint),
-                onValueChange = { onEvent(LoginEvent.OnEmailChanged(it)) }
+                semanticText = "Campo para introducir el correo electrónico",
+                onValueChange = { onEvent(LoginEvent.OnEmailChanged(it)) },
+                isError = state.emailError != null,
+                errorMessage = state.emailError
             )
 
             PasswordTextFieldComposable(
                 value = state.password,
                 hint = stringResource(Res.string.login_password_hint),
                 passwordVisible = passwordVisible,
+                semanticText = "Campo para introducir la contraseña",
                 onValueChange = { onEvent(LoginEvent.OnPasswordChanged(it)) },
-                onPasswordVisibilityChange = { passwordVisible = !passwordVisible }
+                onPasswordVisibilityChange = { passwordVisible = !passwordVisible },
+                isError = state.passwordError != null,
+                errorMessage = state.passwordError
             )
 
             Spacer(modifier = Modifier.height(Spacings.p16))
@@ -141,7 +147,7 @@ private fun LoginBodyComposable(
 
                 TextButton(
                     onClick = { onEvent(LoginEvent.OnNavigateToRegister) },
-                    modifier = Modifier.padding(top = Spacings.p8)
+                    modifier = Modifier.padding(top = Spacings.p8).fillMaxWidth()
                 ) {
                     Text(
                         text = stringResource(Res.string.login_register_button_text),
