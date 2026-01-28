@@ -20,6 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import coil3.compose.AsyncImage
 import org.marioonetti.firebasefundamentals.domain.models.DigimonUi
 import org.marioonetti.firebasefundamentals.ui.theme.AudioWide
@@ -39,7 +41,13 @@ fun DigimonListItemComposable(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(max = Spacings.p128),
+            .heightIn(min = Spacings.p64, max = Spacings.p128)
+            .semantics {
+                onClick(
+                    label = "Ver detalles de ${digimon.name}",
+                    action = null
+                )
+            },
         colors = CardDefaults.elevatedCardColors(
             containerColor = Color.White,
         ),
@@ -53,7 +61,7 @@ fun DigimonListItemComposable(
         ) {
             AsyncImage(
                 model = digimon.imageUrl,
-                contentDescription = "Digimon Image",
+                contentDescription = "Imagen del digimon. ${digimon.name}",
                 onError = { println("Error loading the image $it") },
                 modifier = Modifier.fillMaxHeight(),
                 contentScale = ContentScale.FillHeight,

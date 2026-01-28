@@ -24,11 +24,11 @@ fun getDigimonLevelColor(level: String): Color {
     )
 
     return when (level) {
-        "Fresh" -> Color(0xFFA0A0A0)
-        "In Training", "Training" -> Color(0xFF8BC34A)
-        "Rookie" -> Color(0xFF03A9F4)
-        "Champion" -> Color(0xFFFFEB3B)
-        "Ultimate" -> Color(0xFFFF9800).copy(alpha = animatedAlpha.value)
+        "Fresh" -> Color(0xFF606060) // Darker gray for better contrast
+        "In Training", "Training" -> Color(0xFF388E3C) // Darker green for better contrast
+        "Rookie" -> Color(0xFF0288D1) // Darker blue for better contrast
+        "Champion" -> Color.Black // Black text for yellow-like levels on white background
+        "Ultimate" -> Color(0xFFEF6C00).copy(alpha = animatedAlpha.value) // Darker orange for better contrast
         "Mega" -> Color(0xFFF44336).copy(alpha = animatedAlpha.value)
         "Armor" -> Color(0xFF9C27B0).copy(alpha = animatedAlpha.value)
         else -> Color.Black

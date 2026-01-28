@@ -38,7 +38,7 @@ fun CustomTopAppBar(
             if (showBackArrow) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowLeft,
-                    contentDescription = null,
+                    contentDescription = "Go back Button",
                     tint = MyAppColors.TopAppBarTitleColor,
                     modifier = Modifier.clickable {
                         onBackClick()
@@ -55,7 +55,7 @@ fun CustomTopAppBar(
             )
             Icon(
                 imageVector = Icons.Outlined.Person,
-                contentDescription = null,
+                contentDescription = "Go to profile",
                 tint = MyAppColors.TopAppBarTitleColor,
                 modifier = Modifier.clickable {
                     onProfileClick()

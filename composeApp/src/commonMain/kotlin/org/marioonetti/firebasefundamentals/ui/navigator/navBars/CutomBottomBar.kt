@@ -46,7 +46,7 @@ fun CustomBottomBar(
         ) {
             Icon(
                 imageVector = homeIcon,
-                contentDescription = null,
+                contentDescription = "Go to home",
                 tint = MyAppColors.TopAppBarTitleColor,
                 modifier = Modifier.clickable {
                     onTabSelected(Screen.DigimonList.route)
@@ -54,7 +54,7 @@ fun CustomBottomBar(
             )
             Icon(
                 imageVector = favIcon,
-                contentDescription = null,
+                contentDescription = "Go to favourites",
                 tint = MyAppColors.TopAppBarTitleColor,
                 modifier = Modifier.clickable {
                     onTabSelected(Screen.Favourite.route)

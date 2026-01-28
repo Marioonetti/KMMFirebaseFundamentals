@@ -2,10 +2,14 @@ package org.marioonetti.firebasefundamentals.ui.screens.login
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,21 +17,11 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,12 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import firebasefundamentals.composeapp.generated.resources.Res
 import firebasefundamentals.composeapp.generated.resources.digimon_login
@@ -52,7 +42,6 @@ import firebasefundamentals.composeapp.generated.resources.login_register_button
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.marioonetti.firebasefundamentals.ui.shared.ErrorComposable
-import org.marioonetti.firebasefundamentals.ui.shared.LoadingComposable
 import org.marioonetti.firebasefundamentals.ui.shared.NormalTextFieldComposable
 import org.marioonetti.firebasefundamentals.ui.shared.OnboardingButton
 import org.marioonetti.firebasefundamentals.ui.shared.PasswordTextFieldComposable
@@ -99,64 +88,124 @@ private fun LoginBodyComposable(
             .windowInsetsPadding(WindowInsets.ime),
         contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(scrollState)
-                .padding(Spacings.p32),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        BoxWithConstraints {
+            if (maxWidth < 600.dp) {
+                LoginPortrait(state, onEvent, passwordVisible, scrollState) { passwordVisible = !passwordVisible }
+            } else {
+                LoginLandscape(state, onEvent, passwordVisible, scrollState) { passwordVisible = !passwordVisible }
+            }
+        }
+    }
+}
 
+@Composable
+private fun LoginPortrait(
+    state: LoginState.Idle,
+    onEvent: (LoginEvent) -> Unit,
+    passwordVisible: Boolean,
+    scrollState: androidx.compose.foundation.ScrollState,
+    onPasswordVisibilityChange: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .verticalScroll(scrollState)
+            .padding(Spacings.p32),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Image(
+            painter = painterResource(resource = Res.drawable.digimon_login),
+            contentDescription = "Digimon Login Logo",
+            contentScale = ContentScale.FillWidth,
+            modifier = Modifier.fillMaxWidth()
+        )
+        LoginForm(state, onEvent, passwordVisible, onPasswordVisibilityChange)
+    }
+}
+
+@Composable
+private fun LoginLandscape(
+    state: LoginState.Idle,
+    onEvent: (LoginEvent) -> Unit,
+    passwordVisible: Boolean,
+    scrollState: androidx.compose.foundation.ScrollState,
+    onPasswordVisibilityChange: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxSize().padding(Spacings.p32),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            modifier = Modifier.weight(0.4f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
             Image(
                 painter = painterResource(resource = Res.drawable.digimon_login),
                 contentDescription = "Digimon Login Logo",
                 contentScale = ContentScale.FillWidth,
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier = Modifier.fillMaxHeight()
             )
+        }
+        Column(
+            modifier = Modifier
+                .weight(0.6f)
+                .verticalScroll(scrollState)
+                .padding(start = Spacings.p32),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            LoginForm(state, onEvent, passwordVisible, onPasswordVisibilityChange)
+        }
+    }
+}
 
-            NormalTextFieldComposable(
-                value = state.email,
-                hint = stringResource(Res.string.login_email_hint),
-                semanticText = "Campo para introducir el correo electrónico",
-                onValueChange = { onEvent(LoginEvent.OnEmailChanged(it)) },
-                isError = state.emailError != null,
-                errorMessage = state.emailError
+@Composable
+private fun LoginForm(
+    state: LoginState.Idle,
+    onEvent: (LoginEvent) -> Unit,
+    passwordVisible: Boolean,
+    onPasswordVisibilityChange: () -> Unit
+) {
+    NormalTextFieldComposable(
+        value = state.email,
+        hint = stringResource(Res.string.login_email_hint),
+        semanticText = "Campo para introducir el correo electrónico",
+        onValueChange = { onEvent(LoginEvent.OnEmailChanged(it)) },
+        isError = state.emailError != null,
+        errorMessage = state.emailError
+    )
+
+    PasswordTextFieldComposable(
+        value = state.password,
+        hint = stringResource(Res.string.login_password_hint),
+        passwordVisible = passwordVisible,
+        semanticText = "Campo para introducir la contraseña",
+        onValueChange = { onEvent(LoginEvent.OnPasswordChanged(it)) },
+        onPasswordVisibilityChange = onPasswordVisibilityChange,
+        isError = state.passwordError != null,
+        errorMessage = state.passwordError
+    )
+
+    Spacer(modifier = Modifier.height(Spacings.p16))
+
+    if (state.showLoading) {
+        CircularProgressIndicator()
+    } else {
+        OnboardingButton(
+            content = stringResource(Res.string.login_button_text),
+            onClick = { onEvent(LoginEvent.OnLogIn) },
+        )
+
+        TextButton(
+            onClick = { onEvent(LoginEvent.OnNavigateToRegister) },
+            modifier = Modifier.padding(top = Spacings.p8).fillMaxWidth()
+        ) {
+            Text(
+                text = stringResource(Res.string.login_register_button_text),
+                fontFamily = FontFamily.Monospace,
+                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
+                color = MyAppColors.YellowButton
             )
-
-            PasswordTextFieldComposable(
-                value = state.password,
-                hint = stringResource(Res.string.login_password_hint),
-                passwordVisible = passwordVisible,
-                semanticText = "Campo para introducir la contraseña",
-                onValueChange = { onEvent(LoginEvent.OnPasswordChanged(it)) },
-                onPasswordVisibilityChange = { passwordVisible = !passwordVisible },
-                isError = state.passwordError != null,
-                errorMessage = state.passwordError
-            )
-
-            Spacer(modifier = Modifier.height(Spacings.p16))
-
-            if (state.showLoading) {
-                CircularProgressIndicator()
-            } else {
-                OnboardingButton(
-                    content = stringResource(Res.string.login_button_text),
-                    onClick = { onEvent(LoginEvent.OnLogIn) },
-                )
-
-                TextButton(
-                    onClick = { onEvent(LoginEvent.OnNavigateToRegister) },
-                    modifier = Modifier.padding(top = Spacings.p8).fillMaxWidth()
-                ) {
-                    Text(
-                        text = stringResource(Res.string.login_register_button_text),
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                        color = MyAppColors.YellowButton
-                    )
-                }
-            }
         }
     }
 }
